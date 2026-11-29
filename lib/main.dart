@@ -10,8 +10,15 @@ class HotelApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Hotel Reservation',
-      theme: ThemeData(colorSchemeSeed: Colors.teal),
+      title: 'Riverside Kuching Hotel',
+      debugShowCheckedModeBanner: false,
+      // VISUAL CHANGE 1: navy and gold colour scheme instead of the teal default.
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFF1F4E79),
+          tertiary: const Color(0xFFC08A2E),
+        ),
+      ),
       home: const BookingFormPage(),
     );
   }
