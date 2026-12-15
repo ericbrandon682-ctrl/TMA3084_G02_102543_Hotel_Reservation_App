@@ -1,8 +1,17 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
 import 'booking_form_page.dart';
+import 'firebase_options.dart';
+import 'screens/auth_screen.dart';
+import 'services/firestore_service.dart';
 
-void main() => runApp(const HotelApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  runApp(const HotelApp());
+}
 
 class HotelApp extends StatelessWidget {
   const HotelApp({super.key});
@@ -19,7 +28,30 @@ class HotelApp extends StatelessWidget {
           tertiary: const Color(0xFFC08A2E),
         ),
       ),
-      home: const BookingFormPage(),
+      home: const AuthGate(),
+    );
+  }
+}
+
+/// Logged out -> sign-up screen. Logged in -> the booking form.
+class AuthGate extends StatelessWidget {
+  const AuthGate({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<User?>(
+      stream: FirebaseAuth.instance.authStateChanges(),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
+        if (snapshot.hasData) {
+          return BookingFormPage(onSave: FirestoreService().saveBooking);
+        }
+        return const AuthScreen();
+      },
     );
   }
 }

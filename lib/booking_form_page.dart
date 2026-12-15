@@ -1,12 +1,18 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import 'room_list_page.dart';
 import 'room_type.dart';
+import 'screens/ai_assistant_screen.dart';
 import 'validators.dart';
 
 /// First screen: the booking form.
 class BookingFormPage extends StatefulWidget {
-  const BookingFormPage({super.key});
+  const BookingFormPage({super.key, this.onSave});
+
+  /// Saves the booking to Firestore. Left null in widget tests,
+  /// so the existing tests don't need Firebase.
+  final Future<void> Function(Map<String, dynamic> booking)? onSave;
 
   @override
   State<BookingFormPage> createState() => _BookingFormPageState();
@@ -47,7 +53,7 @@ class _BookingFormPageState extends State<BookingFormPage> {
     });
   }
 
-  void _submit() {
+  Future<void> _submit() async {
     final formIsValid = _formKey.currentState!.validate();
     final dateError = validateCheckIn(_checkIn);
     final policyError = validateAgreement(_accepted);
@@ -60,6 +66,29 @@ class _BookingFormPageState extends State<BookingFormPage> {
     final guest = _nameController.text.trim();
     final checkInText = MaterialLocalizations.of(context)
         .formatShortDate(_checkIn!);
+
+    // Lab 07: save the booking to the Firestore `reservations` collection.
+    if (widget.onSave != null) {
+      try {
+        await widget.onSave!({
+          'guestName': guest,
+          'phone': _phoneController.text.trim(),
+          'checkIn': _checkIn,
+          'guests': _guests.round(),
+          'room': _room.name,
+          'breakfast': _breakfast,
+          'hotelName': 'Riverside Kuching Hotel',
+        });
+      } catch (e) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Could not save booking: $e')));
+        return;
+      }
+      if (!mounted) return;
+    }
+
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('Booking saved for $guest'),
@@ -140,6 +169,24 @@ class _BookingFormPageState extends State<BookingFormPage> {
         centerTitle: true,
         backgroundColor: scheme.primary,
         foregroundColor: scheme.onPrimary,
+        // Lab 07: Gemini assistant and sign-out buttons.
+        actions: [
+          IconButton(
+            tooltip: 'Ask AI',
+            icon: const Icon(Icons.auto_awesome),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute<void>(
+                builder: (_) => const AiAssistantScreen(),
+              ),
+            ),
+          ),
+          IconButton(
+            tooltip: 'Sign out',
+            icon: const Icon(Icons.logout),
+            onPressed: () => FirebaseAuth.instance.signOut(),
+          ),
+        ],
       ),
       body: Form(
         key: _formKey,
