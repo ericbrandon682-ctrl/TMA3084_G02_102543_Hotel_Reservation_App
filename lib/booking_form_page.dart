@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'room_list_page.dart';
 import 'room_type.dart';
 import 'screens/ai_assistant_screen.dart';
+import 'screens/hotel_map_screen.dart';
 import 'validators.dart';
 
 /// First screen: the booking form.
@@ -81,9 +82,9 @@ class _BookingFormPageState extends State<BookingFormPage> {
         });
       } catch (e) {
         if (!mounted) return;
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Could not save booking: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not save booking: $e')),
+        );
         return;
       }
       if (!mounted) return;
@@ -169,8 +170,19 @@ class _BookingFormPageState extends State<BookingFormPage> {
         centerTitle: true,
         backgroundColor: scheme.primary,
         foregroundColor: scheme.onPrimary,
-        // Lab 07: Gemini assistant and sign-out buttons.
+        // Lab 07/08: map, Gemini assistant and sign-out buttons.
         actions: [
+          // Lab 08 Part B: open the hotel map.
+          IconButton(
+            tooltip: 'Find hotels on the map',
+            icon: const Icon(Icons.map_outlined),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute<void>(
+                builder: (_) => const HotelMapScreen(),
+              ),
+            ),
+          ),
           IconButton(
             tooltip: 'Ask AI',
             icon: const Icon(Icons.auto_awesome),
