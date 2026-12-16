@@ -80,4 +80,20 @@ void main() {
 
     expect(find.text('Please enter your name'), findsNothing);
   });
+
+  testWidgets('the room selector is labelled and shows the chosen room',
+      (tester) async {
+    await pumpForm(tester);
+
+    Text selectedRoom() =>
+        tester.widget<Text>(find.byKey(const Key('selectedRoom')));
+
+    expect(find.text('Room type'), findsOneWidget);
+    expect(selectedRoom().data, 'Selected: Double room');
+
+    await tester.tap(find.text('Family'));
+    await tester.pumpAndSettle();
+
+    expect(selectedRoom().data, 'Selected: Family room');
+  });
 }

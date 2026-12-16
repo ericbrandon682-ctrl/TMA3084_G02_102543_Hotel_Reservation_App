@@ -108,6 +108,12 @@ class _BookingFormPageState extends State<BookingFormPage> {
     );
   }
 
+  String _roomLabel(RoomPreference room) => switch (room) {
+    RoomPreference.single => 'Single',
+    RoomPreference.double => 'Double',
+    RoomPreference.family => 'Family',
+  };
+
   // VISUAL CHANGE 3: filled, rounded text fields with an icon in front.
   InputDecoration _fieldDecoration(String label, IconData icon) {
     final scheme = Theme.of(context).colorScheme;
@@ -294,6 +300,8 @@ class _BookingFormPageState extends State<BookingFormPage> {
                         setState(() => _guests = value),
                   ),
                   const SizedBox(height: 8),
+                  const Text('Room type'),
+                  const SizedBox(height: 8),
                   SegmentedButton<RoomPreference>(
                     segments: const [
                       ButtonSegment(
@@ -315,6 +323,11 @@ class _BookingFormPageState extends State<BookingFormPage> {
                     selected: {_room},
                     onSelectionChanged: (Set<RoomPreference> next) =>
                         setState(() => _room = next.first),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Selected: ${_roomLabel(_room)} room',
+                    key: const Key('selectedRoom'),
                   ),
                 ],
               ),
